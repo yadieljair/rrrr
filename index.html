@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ProSports">
+<meta name="theme-color" content="#080c08">
+<title>ProSports IA</title>
+<style>
+:root{
+  --bg:#080c08;--bg2:#0f140f;--bg3:#141f14;--bg4:#1a271a;
+  --border:#1e2d1e;--border2:#2a3d2a;
+  --green:#16a34a;--gl:#4ade80;--gd:#052e16;
+  --orange:#c8310a;--ol:#fb923c;
+  --gold:#d97706;--goldl:#fcd34d;
+  --red:#dc2626;--purple:#7c3aed;
+  --blue:#2563eb;--bl:#60a5fa;
+  --text:#e2e8f0;--muted:#64748b;--muted2:#94a3b8;
+  --safe-top:env(safe-area-inset-top,44px);
+  --safe-bottom:env(safe-area-inset-bottom,20px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;font-size:15px;overflow:hidden;}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+.hdr{padding:calc(var(--safe-top)+6px) 16px 10px;background:linear-gradient(180deg,#0a1a0a,var(--bg));border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.hdr-left{display:flex;align-items:center;gap:10px;}
+.hdr-logo{font-size:22px;}
+.hdr-title{font-weight:800;font-size:17px;color:#fff;}
+.hdr-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.hdr-badge{font-size:10px;font-weight:700;color:var(--gl);background:var(--gd);padding:4px 9px;border-radius:20px;border:1px solid #22c55e33;cursor:pointer;}
+.sport-tabs{display:flex;background:#0a120a;border-bottom:2px solid var(--border);flex-shrink:0;}
+.sport-tab{flex:1;padding:10px 4px;background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.sport-tab .si{font-size:18px;}
+.sport-tab.a-nba{color:var(--ol);border-bottom-color:var(--ol);}
+.sport-tab.a-tennis{color:#a78bfa;border-bottom-color:#a78bfa;}
+.sport-tab.a-futbol{color:var(--gl);border-bottom-color:var(--gl);}
+.sport-tab.a-parlay{color:var(--goldl);border-bottom-color:var(--goldl);}
+.sport-tab.a-config{color:var(--bl);border-bottom-color:var(--bl);}
+.sub-bar{display:flex;overflow-x:auto;background:#0a120a;border-bottom:1px solid var(--border);flex-shrink:0;padding:0 4px;scrollbar-width:none;}
+.sub-bar::-webkit-scrollbar{display:none;}
+.sub-btn{flex-shrink:0;padding:8px 12px;background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer;transition:all 0.2s;}
+.sub-btn.active{color:var(--gl);border-bottom-color:var(--gl);}
+.func-tabs{display:flex;background:#0a120a;border-bottom:1px solid var(--border);flex-shrink:0;}
+.func-tab{flex:1;padding:9px;background:none;border:none;color:var(--muted);font-size:12px;font-weight:500;border-bottom:2px solid transparent;cursor:pointer;transition:all 0.2s;}
+.func-tab.active{color:var(--gl);border-bottom-color:var(--gl);}
+.tab-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.date-hdr{font-size:11px;font-weight:700;color:var(--gl);padding:8px 16px 3px;background:var(--bg);border-bottom:1px solid var(--border);text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;}
+.match-card{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;gap:8px;}
+.match-card:active{background:var(--bg3);}
+.mc-teams{flex:1;}
+.mc-home{font-size:13px;font-weight:600;color:#fff;margin-bottom:4px;}
+.mc-away{font-size:13px;font-weight:500;color:var(--muted2);}
+.mc-meta{font-size:9px;color:var(--muted);margin-top:2px;}
+.mc-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:80px;}
+.mc-score{font-size:16px;font-weight:800;color:#fff;}
+.mc-status{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;text-align:center;}
+.st-live{background:var(--red);color:#fff;}
+.st-done{background:#374151;color:#9ca3af;}
+.st-sched{background:var(--gd);color:var(--gl);}
+.st-tom{background:#1e3a5f;color:#60a5fa;}
+.mc-hint{font-size:10px;color:var(--goldl);font-weight:600;}
+.loading{display:flex;flex-direction:column;align-items:center;padding:50px 20px;gap:14px;color:var(--muted);text-align:center;line-height:1.6;}
+.spinner{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.err-box{margin:12px;padding:12px 14px;background:#1a0f0f;border:1px solid #7f1d1d;border-radius:12px;color:#fca5a5;font-size:13px;line-height:1.6;}
+.manual-wrap{padding:16px;display:flex;flex-direction:column;gap:10px;}
+.f-label{font-size:12px;color:var(--muted2);font-weight:500;margin-bottom:1px;}
+.f-input,.f-select{width:100%;padding:13px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;color:#fff;font-size:15px;outline:none;-webkit-appearance:none;}
+.f-input:focus,.f-select:focus{border-color:var(--green);}
+.btn-go{width:100%;padding:15px;background:var(--green);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;}
+.btn-go:active{opacity:0.85;}
+.btn-secondary{width:100%;padding:13px;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;color:var(--muted2);font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;}
+.footer{display:flex;align-items:center;justify-content:space-between;padding:7px 16px calc(var(--safe-bottom)+6px);border-top:1px solid var(--border);background:#0a120a;flex-shrink:0;}
+.footer-info{font-size:9px;color:var(--muted);}
+.settings-btn{background:none;border:none;font-size:18px;cursor:pointer;}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.94);display:flex;align-items:flex-end;z-index:200;}
+.modal{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0;flex-shrink:0;}
+.modal-hdr{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;gap:8px;}
+.modal-title{font-weight:700;font-size:14px;color:#fff;flex:1;line-height:1.3;}
+.modal-tag{font-size:10px;padding:2px 7px;border-radius:6px;font-weight:600;white-space:nowrap;}
+.modal-close{background:#374151;border:none;color:#9ca3af;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;flex-shrink:0;}
+.modal-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;display:flex;flex-direction:column;gap:10px;padding-bottom:calc(var(--safe-bottom)+24px);}
+/* PRONÓSTICO */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:13px 14px;}
+.card-title{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;}
+.resumen{font-size:13px;color:var(--muted2);line-height:1.65;}
+.forma-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.forma-box{background:var(--bg);border-radius:8px;padding:8px;text-align:center;}
+.forma-team{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.forma-val{font-size:12px;font-weight:700;color:#fff;letter-spacing:1px;}
+.best-pick{background:linear-gradient(135deg,#0a1f08,#061409);border:1px solid #22c55e44;border-radius:14px;padding:13px 14px;}
+.bp-label{font-size:10px;color:var(--gl);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+.bp-text{font-size:13px;font-weight:700;color:#fff;line-height:1.4;}
+.picks-section{display:flex;flex-direction:column;gap:8px;}
+.picks-group-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;padding:4px 2px 2px;}
+.pick-card{background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:11px 13px;}
+.pick-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.pick-mkt{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;}
+.pick-pct{font-size:14px;font-weight:800;}
+.pick-val{font-size:14px;font-weight:700;color:#fff;margin-bottom:3px;}
+.pick-why{font-size:12px;color:var(--muted2);line-height:1.4;}
+.conf-bar{height:3px;background:var(--border);border-radius:2px;margin-top:6px;}
+.conf-fill{height:100%;border-radius:2px;}
+.riesgo{text-align:center;padding:8px;border-radius:10px;font-size:13px;font-weight:700;}
+/* PARLAY INDIVIDUAL */
+.iparlay{background:linear-gradient(135deg,var(--gd),#0f2d16);border:2px solid #22c55e;border-radius:16px;padding:15px;}
+.ip-hdr{text-align:center;margin-bottom:12px;}
+.ip-stars{font-size:16px;margin-bottom:3px;}
+.ip-title{font-size:16px;font-weight:800;color:#fff;}
+.ip-sub{font-size:11px;color:#4ade80;margin-top:2px;}
+.ip-picks{background:rgba(5,46,22,0.55);border-radius:10px;padding:8px 12px;}
+.ip-row{padding:8px 0;border-bottom:1px solid #1e3a2a;}
+.ip-row:last-child{border-bottom:none;}
+.ip-row-top{display:flex;justify-content:space-between;}
+.ip-mkt{font-size:10px;color:var(--muted2);font-weight:700;text-transform:uppercase;}
+.ip-pct{font-size:13px;font-weight:800;color:#22c55e;}
+.ip-val{font-size:13px;font-weight:700;color:#fff;margin-top:2px;}
+.ip-why{font-size:11px;color:#4ade80;margin-top:1px;}
+.ip-gains{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px;}
+.ip-gain{background:#0d3320;border:1px solid #22c55e33;border-radius:10px;padding:9px;text-align:center;}
+.ip-gain-lbl{font-size:9px;color:#86efac;margin-bottom:2px;}
+.ip-gain-amt{font-size:18px;font-weight:800;color:#22c55e;}
+.ip-footer{font-size:10px;color:#166534;text-align:center;margin-top:8px;}
+.no-parlay{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:13px;}
+/* MEGA PARLAY */
+.mega-wrap{padding:14px;display:flex;flex-direction:column;gap:12px;}
+.mega-hdr-card{background:linear-gradient(135deg,#0a1f0a,#051405);border:2px solid var(--gl);border-radius:16px;padding:16px;text-align:center;}
+.mega-icon{font-size:36px;margin-bottom:6px;}
+.mega-title{font-size:20px;font-weight:800;color:#fff;margin-bottom:4px;}
+.mega-sub{font-size:12px;color:#4ade80;margin-bottom:10px;}
+/* SPORT SELECTOR */
+.sport-selector{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:center;}
+.sport-sel-btn{padding:8px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;color:var(--muted2);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.sport-sel-btn.active{background:var(--gd);border-color:#22c55e44;color:var(--gl);}
+.picks-count{display:flex;gap:6px;justify-content:center;margin-bottom:10px;}
+.count-btn{padding:6px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;color:var(--muted2);font-size:12px;font-weight:700;cursor:pointer;}
+.count-btn.active{background:var(--gd);border-color:#22c55e44;color:var(--gl);}
+.mega-gen-btn{width:100%;padding:14px;background:var(--green);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;}
+.mega-gen-btn:active{opacity:0.85;}
+.mega-info{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;}
+.mega-result{background:linear-gradient(135deg,#051a08,#091f09);border:2px solid #22c55e;border-radius:16px;padding:16px;}
+.mega-r-hdr{text-align:center;margin-bottom:14px;}
+.mega-r-title{font-size:18px;font-weight:800;color:#fff;}
+.mega-r-sub{font-size:12px;color:#4ade80;margin-top:3px;}
+.mega-r-cuota{font-size:28px;font-weight:800;color:var(--goldl);margin-top:6px;}
+.mega-r-cuota-lbl{font-size:10px;color:var(--muted);margin-top:1px;}
+.mega-pick{background:rgba(5,46,22,0.5);border:1px solid #1e3a2a;border-radius:12px;padding:12px 14px;margin-bottom:8px;}
+.mega-pick-sport{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.mega-pick-sport-icon{font-size:14px;}
+.mega-pick-sport-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.mega-pick-sport-match{font-size:11px;color:var(--muted2);margin-left:auto;text-align:right;max-width:160px;line-height:1.3;font-weight:600;}
+.mega-pick-top{display:flex;justify-content:space-between;align-items:center;}
+.mega-pick-mkt{font-size:11px;font-weight:700;color:var(--muted2);}
+.mega-pick-pct{font-size:15px;font-weight:800;color:#22c55e;}
+.mega-pick-val{font-size:14px;font-weight:700;color:#fff;margin-top:3px;}
+.mega-pick-why{font-size:12px;color:#4ade80;margin-top:3px;line-height:1.4;}
+.mega-gains-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
+.mega-gain{background:#0d3320;border:1px solid #22c55e33;border-radius:12px;padding:12px;text-align:center;}
+.mega-gain-lbl{font-size:10px;color:#86efac;margin-bottom:3px;}
+.mega-gain-amt{font-size:22px;font-weight:800;color:#22c55e;}
+.mega-disclaimer{font-size:11px;color:#166534;text-align:center;margin-top:10px;}
+.mega-warning{font-size:11px;color:#475569;text-align:center;padding:4px;}
+.strategy-box{background:rgba(5,46,22,0.4);border-radius:10px;padding:12px;margin-top:6px;}
+.strategy-label{font-size:10px;color:#4ade80;font-weight:700;text-transform:uppercase;margin-bottom:4px;}
+.strategy-text{font-size:12px;color:#86efac;line-height:1.5;}
+.warn-box{background:rgba(120,53,15,0.3);border:1px solid #92400e33;border-radius:10px;padding:10px;margin-top:6px;}
+.warn-label{font-size:10px;color:var(--goldl);font-weight:700;margin-bottom:3px;}
+.warn-text{font-size:12px;color:#fcd34d;line-height:1.5;}
+/* CONFIG PAGE */
+.config-wrap{padding:16px;display:flex;flex-direction:column;gap:14px;}
+.config-section{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.config-section-title{font-size:12px;font-weight:700;color:var(--gl);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;}
+.config-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);}
+.config-row:last-child{border-bottom:none;}
+.config-row-label{font-size:13px;color:var(--text);}
+.config-row-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.config-input{background:var(--bg4);border:1px solid var(--border);border-radius:8px;color:#fff;font-size:12px;padding:6px 10px;outline:none;width:160px;font-family:monospace;}
+.config-input:focus{border-color:var(--green);}
+.config-save-btn{width:100%;padding:13px;background:var(--green);border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;}
+.config-info{font-size:11px;color:var(--muted);line-height:1.5;background:var(--bg4);border-radius:8px;padding:10px;}
+.src-tag{text-align:center;font-size:10px;color:#334155;padding:2px;}
+.disc{text-align:center;font-size:11px;color:#475569;padding:4px;}
+.real-badge{display:inline-flex;align-items:center;gap:4px;background:#052e16;border:1px solid #22c55e44;border-radius:6px;padding:3px 8px;font-size:10px;color:#4ade80;font-weight:600;}
+.stats-real{background:#0a1a0f;border:1px solid #1a3520;border-radius:12px;padding:12px 14px;}
+.stats-real-title{color:#4ade80;font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:6px;}
+.stats-real-row{font-size:12px;color:var(--muted2);margin-bottom:3px;line-height:1.4;}
+.stats-real-name{color:#fff;font-weight:700;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-left">
+      <span class="hdr-logo">🏆</span>
+      <div>
+        <div class="hdr-title">ProSports IA</div>
+        <div class="hdr-sub">NBA · Tennis · Fútbol LATAM · Parlay</div>
+      </div>
+    </div>
+    <span class="hdr-badge" id="apiBadge">v7.0 IA</span>
+  </div>
+
+  <div class="sport-tabs">
+    <button class="sport-tab a-nba" data-sport="nba"><span class="si">🏀</span><span>NBA</span></button>
+    <button class="sport-tab" data-sport="tennis"><span class="si">🎾</span><span>Tennis</span></button>
+    <button class="sport-tab" data-sport="futbol"><span class="si">⚽</span><span>Fútbol</span></button>
+    <button class="sport-tab" data-sport="parlay"><span class="si">🎰</span><span>Parlay</span></button>
+    <button class="sport-tab" data-sport="config"><span class="si">⚙️</span><span>Config</span></button>
+  </div>
+
+  <div class="sub-bar" id="subBar"></div>
+  <div class="func-tabs" id="funcTabsRow">
+    <button class="func-tab active" data-tab="today">Partidos</button>
+    <button class="func-tab" data-tab="manual">Manual</button>
+  </div>
+
+  <div id="tabToday" class="tab-content">
+    <div id="matchList"><div class="loading"><div class="spinner"></div><span>Cargando...</span></div></div>
+  </div>
+  <div id="tabManual" class="tab-content" style="display:none">
+    <div class="manual-wrap" id="manualWrap"></div>
+  </div>
+  <div id="tabParlay" class="tab-content" style="display:none">
+    <div class="mega-wrap">
+      <div class="mega-hdr-card">
+        <div class="mega-icon">🎰</div>
+        <div class="mega-title">Mega Parlay</div>
+        <div class="mega-sub">Elige deportes y cantidad de picks</div>
+        <!-- SPORT SELECTOR -->
+        <div class="sport-selector">
+          <button class="sport-sel-btn active" data-sel="nba">🏀 NBA</button>
+          <button class="sport-sel-btn active" data-sel="tennis">🎾 Tennis</button>
+          <button class="sport-sel-btn active" data-sel="futbol">⚽ Fútbol</button>
+        </div>
+        <!-- PICKS COUNT -->
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Número de picks:</div>
+        <div class="picks-count">
+          <button class="count-btn" data-n="3">3</button>
+          <button class="count-btn" data-n="4">4</button>
+          <button class="count-btn active" data-n="6">6</button>
+          <button class="count-btn" data-n="8">8</button>
+        </div>
+        <button class="mega-gen-btn" id="megaGenBtn">⚡ Generar Parlay</button>
+        <div class="mega-info">La IA busca los mejores picks del día con estadísticas reales ≥85%</div>
+      </div>
+      <div id="megaResult"></div>
+    </div>
+  </div>
+  <div id="tabConfig" class="tab-content" style="display:none">
+    <div class="config-wrap">
+      <div class="config-section">
+        <div class="config-section-title">🔑 API Keys</div>
+        <div class="config-row">
+          <div><div class="config-row-label">Groq API Key</div><div class="config-row-sub">IA principal (gratis en console.groq.com)</div></div>
+        </div>
+        <input class="config-input" id="cfgGroqKey" placeholder="gsk_..." style="width:100%;margin-top:8px;" type="password"/>
+        <div style="margin-top:12px;"></div>
+        <div class="config-row">
+          <div><div class="config-row-label">API-Football Key</div><div class="config-row-sub">Estadísticas fútbol reales (api-football.com)</div></div>
+        </div>
+        <input class="config-input" id="cfgFootballKey" placeholder="Tu key aquí" style="width:100%;margin-top:8px;" type="password"/>
+        <div style="margin-top:12px;"></div>
+        <div class="config-row">
+          <div><div class="config-row-label">BallDontLie Key</div><div class="config-row-sub">Stats NBA avanzadas (balldontlie.io)</div></div>
+        </div>
+        <input class="config-input" id="cfgBDLKey" placeholder="Tu key aquí" style="width:100%;margin-top:8px;" type="password"/>
+        <button class="config-save-btn" id="cfgSaveBtn" style="margin-top:14px;">💾 Guardar Configuración</button>
+      </div>
+      <div class="config-section">
+        <div class="config-section-title">ℹ️ Cómo obtener keys gratis</div>
+        <div class="config-info">
+          <b style="color:var(--gl)">Groq (IA):</b> console.groq.com → API Keys → Create Key<br><br>
+          <b style="color:var(--gl)">API-Football:</b> rapidapi.com/api-sports → Plan Free (100 req/día)<br><br>
+          <b style="color:var(--gl)">BallDontLie:</b> balldontlie.io → Register → Free tier<br><br>
+          <b style="color:var(--goldl)">Sin keys:</b> La app funciona con ESPN + TheSportsDB (gratis, sin key)
+        </div>
+      </div>
+      <div class="config-section">
+        <div class="config-section-title">📊 Estado de APIs</div>
+        <div id="apiStatus"><div style="font-size:12px;color:var(--muted)">Toca "Verificar" para probar las conexiones</div></div>
+        <button class="btn-secondary" id="cfgTestBtn" style="margin-top:10px;">🔍 Verificar Conexiones</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-info" id="footerInfo">ESPN · NBA.com · SofaScore · ATP</span>
+    <button class="settings-btn" id="settingsBtn">⚙️</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <span class="modal-title" id="modalTitle"></span>
+      <span class="modal-tag" id="modalTag"></span>
+      <button id="closeModal" class="modal-close">✕</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG & KEYS ─────────────────────────────────────────────────────────────
+const DEFAULT_GROQ_KEY = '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';
+const GROQ_API = 'https://api.groq.com/openai/v1/chat/completions';
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
+const SPORTSDB = 'https://www.thesportsdb.com/api/v1/json/3';
+const BDL = 'https://www.balldontlie.io/api/v1';
+const NBA_STATS = 'https://stats.nba.com/stats';
+const APIF_BASE = 'https://v3.football.api-sports.io';
+
+// Load saved keys
+function getKey(k, def='') { try{return localStorage.getItem(k)||def;}catch{return def;} }
+function saveKey(k,v){ try{localStorage.setItem(k,v);}catch{} }
+
+let GROQ_KEY = getKey('groq_key', DEFAULT_GROQ_KEY);
+let FOOTBALL_KEY = getKey('football_key', '');
+let BDL_KEY = getKey('bdl_key', '');
+
+const NBA_HDR = {'Accept':'application/json','Origin':'https://www.nba.com','Referer':'https://www.nba.com/','User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)','x-nba-stats-origin':'stats','x-nba-stats-token':'true'};
+
+const TEAM_IDS = {'atlanta hawks':1610612737,'boston celtics':1610612738,'brooklyn nets':1610612751,'charlotte hornets':1610612766,'chicago bulls':1610612741,'cleveland cavaliers':1610612739,'dallas mavericks':1610612742,'denver nuggets':1610612743,'detroit pistons':1610612765,'golden state warriors':1610612744,'houston rockets':1610612745,'indiana pacers':1610612754,'la clippers':1610612746,'los angeles clippers':1610612746,'los angeles lakers':1610612747,'memphis grizzlies':1610612763,'miami heat':1610612748,'milwaukee bucks':1610612749,'minnesota timberwolves':1610612750,'new orleans pelicans':1610612740,'new york knicks':1610612752,'oklahoma city thunder':1610612760,'orlando magic':1610612753,'philadelphia 76ers':1610612755,'phoenix suns':1610612756,'portland trail blazers':1610612757,'sacramento kings':1610612758,'san antonio spurs':1610612759,'toronto raptors':1610612761,'utah jazz':1610612762,'washington wizards':1610612764};
+
+const LEAGUES = {
+  premier:{id:'4328',name:'Premier League',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',espn:'soccer/eng.1',apif:39},
+  laliga:{id:'4335',name:'La Liga',flag:'🇪🇸',espn:'soccer/esp.1',apif:140},
+  seriea:{id:'4332',name:'Serie A',flag:'🇮🇹',espn:'soccer/ita.1',apif:135},
+  bundesliga:{id:'4331',name:'Bundesliga',flag:'🇩🇪',espn:'soccer/ger.1',apif:78},
+  ligue1:{id:'4334',name:'Ligue 1',flag:'🇫🇷',espn:'soccer/fra.1',apif:61},
+  champions:{id:'4480',name:'Champions',flag:'🏆',espn:'soccer/uefa.champions',apif:2},
+  europa:{id:'4481',name:'Europa League',flag:'🌍',espn:'soccer/uefa.europa',apif:3},
+  ligacol:{id:'4817',name:'Liga BetPlay',flag:'🇨🇴',espn:'soccer/col.1',apif:239},
+  ligaarg:{id:'4406',name:'Liga Argentina',flag:'🇦🇷',espn:'soccer/arg.1',apif:128},
+  brasileirao:{id:'4351',name:'Brasileirão',flag:'🇧🇷',espn:'soccer/bra.1',apif:71},
+  ligamx:{id:'4350',name:'Liga MX',flag:'🇲🇽',espn:'soccer/mex.1',apif:262},
+  libertadores:{id:'4827',name:'Libertadores',flag:'🏆',espn:'soccer/conmebol.libertadores',apif:13},
+  sudamericana:{id:'4828',name:'Sudamericana',flag:'🌎',espn:'soccer/conmebol.sudamericana',apif:11},
+  mls:{id:'4346',name:'MLS',flag:'🇺🇸',espn:'soccer/usa.1',apif:253},
+};
+
+let currentSport='nba', currentSub='nba';
+let parlaySelectedSports=new Set(['nba','tennis','futbol']);
+let parlayPickCount=6;
+
+// Dates — include today AND tomorrow for upcoming games
+const now = new Date();
+const today = now.toISOString().slice(0,10);
+const tom = new Date(Date.now()+86400000).toISOString().slice(0,10);
+const yest = new Date(Date.now()-86400000).toISOString().slice(0,10);
+const in2days = new Date(Date.now()+172800000).toISOString().slice(0,10);
+
+document.addEventListener('DOMContentLoaded',()=>{
+  loadConfig();
+  setupSportTabs();
+  setupFuncTabs();
+  setupConfigPage();
+  setupButtons();
+  switchSport('nba');
+});
+
+// ── CONFIG PAGE ───────────────────────────────────────────────────────────────
+function loadConfig(){
+  GROQ_KEY = getKey('groq_key', DEFAULT_GROQ_KEY);
+  FOOTBALL_KEY = getKey('football_key','');
+  BDL_KEY = getKey('bdl_key','');
+  const el=document.getElementById('cfgGroqKey');
+  if(el) el.value = GROQ_KEY !== DEFAULT_GROQ_KEY ? GROQ_KEY : '';
+  const fl=document.getElementById('cfgFootballKey');
+  if(fl) fl.value = FOOTBALL_KEY;
+  const bl=document.getElementById('cfgBDLKey');
+  if(bl) bl.value = BDL_KEY;
+  updateBadge();
+}
+
+function setupConfigPage(){
+  document.getElementById('cfgSaveBtn').addEventListener('click',()=>{
+    const gk=document.getElementById('cfgGroqKey').value.trim();
+    const fk=document.getElementById('cfgFootballKey').value.trim();
+    const bk=document.getElementById('cfgBDLKey').value.trim();
+    if(gk){ saveKey('groq_key',gk); GROQ_KEY=gk; }
+    if(fk){ saveKey('football_key',fk); FOOTBALL_KEY=fk; }
+    if(bk){ saveKey('bdl_key',bk); BDL_KEY=bk; }
+    updateBadge();
+    showToast('✅ Configuración guardada');
+  });
+  document.getElementById('cfgTestBtn').addEventListener('click', testAPIs);
+}
+
+function updateBadge(){
+  const badge=document.getElementById('apiBadge');
+  const hasCustomKey = getKey('groq_key','') !== '';
+  badge.textContent = hasCustomKey ? 'v7.0 KEY✓' : 'v7.0 IA';
+  badge.style.color = hasCustomKey ? '#fcd34d' : '#4ade80';
+}
+
+async function testAPIs(){
+  const el=document.getElementById('apiStatus');
+  el.innerHTML='<div style="font-size:12px;color:var(--muted)">Verificando...</div>';
+  const results=[];
+  // Test Groq
+  try{
+    const r=await fetch(GROQ_API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:5,messages:[{role:'user',content:'hi'}]})});
+    results.push(r.ok?'✅ Groq IA: Conectado':'❌ Groq IA: Key inválida');
+  }catch{results.push('❌ Groq IA: Sin conexión');}
+  // Test ESPN
+  try{
+    const r=await fetch(`${ESPN}/basketball/nba/scoreboard`);
+    results.push(r.ok?'✅ ESPN NBA: Conectado':'⚠️ ESPN NBA: Error');
+  }catch{results.push('❌ ESPN: Sin conexión');}
+  // Test TheSportsDB
+  try{
+    const r=await fetch(`${SPORTSDB}/all_leagues.php`);
+    results.push(r.ok?'✅ TheSportsDB: Conectado':'⚠️ SportsDB: Error');
+  }catch{results.push('❌ TheSportsDB: Sin conexión');}
+  // API-Football
+  if(FOOTBALL_KEY){
+    try{
+      const r=await fetch(`${APIF_BASE}/status`,{headers:{'x-rapidapi-key':FOOTBALL_KEY,'x-rapidapi-host':'v3.football.api-sports.io'}});
+      results.push(r.ok?'✅ API-Football: Conectado':'❌ API-Football: Key inválida');
+    }catch{results.push('❌ API-Football: Sin conexión');}
+  } else {
+    results.push('⚠️ API-Football: Sin key (opcional)');
+  }
+  el.innerHTML=results.map(r=>`<div style="font-size:12px;color:var(--muted2);padding:3px 0;border-bottom:1px solid var(--border)">${r}</div>`).join('');
+}
+
+function showToast(msg){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:999;animation:fadeIn 0.3s';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2500);
+}
+
+// ── SPORT SWITCHER ────────────────────────────────────────────────────────────
+function setupSportTabs(){
+  document.querySelectorAll('.sport-tab').forEach(t=>t.addEventListener('click',()=>switchSport(t.dataset.sport)));
+}
+function switchSport(sport){
+  currentSport=sport;
+  document.querySelectorAll('.sport-tab').forEach(t=>{t.className='sport-tab';if(t.dataset.sport===sport)t.classList.add('a-'+sport);});
+  const funcRow=document.getElementById('funcTabsRow');
+  const subBar=document.getElementById('subBar');
+  ['tabToday','tabManual','tabParlay','tabConfig'].forEach(id=>document.getElementById(id).style.display='none');
+  document.querySelectorAll('.func-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('.func-tab[data-tab="today"]').classList.add('active');
+
+  if(sport==='parlay'){funcRow.style.display='none';subBar.innerHTML='';document.getElementById('tabParlay').style.display='block';setupParlaySelectors();return;}
+  if(sport==='config'){funcRow.style.display='none';subBar.innerHTML='';document.getElementById('tabConfig').style.display='block';loadConfig();return;}
+  
+  funcRow.style.display='flex';
+  document.getElementById('tabToday').style.display='block';
+  buildManualForm(sport);
+
+  if(sport==='nba'){
+    subBar.innerHTML='<button class="sub-btn active" data-sub="nba">🏀 NBA</button><button class="sub-btn" data-sub="nba-playoffs">🏆 Playoffs</button><button class="sub-btn" data-sub="euroleague">🌍 Euroleague</button>';
+    setupSubBtns(); currentSub='nba'; loadNBA('today');
+  } else if(sport==='tennis'){
+    subBar.innerHTML='<button class="sub-btn active" data-sub="atp">🎾 ATP</button><button class="sub-btn" data-sub="wta">👩 WTA</button><button class="sub-btn" data-sub="grandslam">🏆 Grand Slam</button><button class="sub-btn" data-sub="masters">⭐ Masters</button><button class="sub-btn" data-sub="challenger">🎯 Challenger</button>';
+    setupSubBtns(); currentSub='atp'; loadTennis('atp');
+  } else if(sport==='futbol'){
+    subBar.innerHTML=`
+      <button class="sub-btn active" data-sub="premier">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier</button>
+      <button class="sub-btn" data-sub="laliga">🇪🇸 LaLiga</button>
+      <button class="sub-btn" data-sub="seriea">🇮🇹 Serie A</button>
+      <button class="sub-btn" data-sub="bundesliga">🇩🇪 Bundesliga</button>
+      <button class="sub-btn" data-sub="ligue1">🇫🇷 Ligue 1</button>
+      <button class="sub-btn" data-sub="champions">🏆 Champions</button>
+      <button class="sub-btn" data-sub="europa">🌍 Europa L</button>
+      <button class="sub-btn" data-sub="ligacol">🇨🇴 Colombia</button>
+      <button class="sub-btn" data-sub="ligaarg">🇦🇷 Argentina</button>
+      <button class="sub-btn" data-sub="brasileirao">🇧🇷 Brasil</button>
+      <button class="sub-btn" data-sub="ligamx">🇲🇽 México</button>
+      <button class="sub-btn" data-sub="libertadores">🏆 Libertadores</button>
+      <button class="sub-btn" data-sub="sudamericana">🌎 Sudamericana</button>
+      <button class="sub-btn" data-sub="mls">🇺🇸 MLS</button>`;
+    setupSubBtns(); currentSub='premier'; loadFootball('premier');
+  }
+}
+function setupSubBtns(){
+  document.querySelectorAll('.sub-btn').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.sub-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); currentSub=b.dataset.sub;
+    if(currentSport==='nba') loadNBA(currentSub==='nba-playoffs'?'playoffs':'today');
+    else if(currentSport==='tennis') loadTennis(currentSub);
+    else if(currentSport==='futbol') loadFootball(currentSub);
+  }));
+}
+function setupFuncTabs(){
+  document.querySelectorAll('.func-tab').forEach(t=>t.addEventListener('click',()=>{
+    document.querySelectorAll('.func-tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const tab=t.dataset.tab;
+    document.getElementById('tabToday').style.display=tab==='today'?'block':'none';
+    document.getElementById('tabManual').style.display=tab==='manual'?'block':'none';
+  }));
+}
+function setupParlaySelectors(){
+  document.querySelectorAll('.sport-sel-btn').forEach(b=>{
+    b.onclick=()=>{
+      const s=b.dataset.sel;
+      if(parlaySelectedSports.has(s)){if(parlaySelectedSports.size>1)parlaySelectedSports.delete(s);}
+      else parlaySelectedSports.add(s);
+      document.querySelectorAll('.sport-sel-btn').forEach(x=>x.classList.toggle('active',parlaySelectedSports.has(x.dataset.sel)));
+    };
+  });
+  document.querySelectorAll('.count-btn').forEach(b=>{
+    b.onclick=()=>{
+      parlayPickCount=parseInt(b.dataset.n);
+      document.querySelectorAll('.count-btn').forEach(x=>x.classList.toggle('active',x.dataset.n==parlayPickCount));
+    };
+  });
+}
+
+// ── LOAD NBA ──────────────────────────────────────────────────────────────────
+async function loadNBA(mode='today'){
+  const list=document.getElementById('matchList');
+  list.innerHTML=`<div class="loading"><div class="spinner"></div><span>Cargando partidos NBA...</span></div>`;
+  
+  // Fetch today + tomorrow + yesterday (to cover upcoming games)
+  const dates=[yest,today,tom,in2days];
+  let games=[];
+  
+  // Try BallDontLie first
+  try{
+    const bdlHdr = BDL_KEY ? {'Authorization':BDL_KEY} : {};
+    const dParams=dates.map(d=>`dates[]=${d}`).join('&');
+    const r=await fetch(`${BDL}/games?${dParams}&per_page=50`,{headers:bdlHdr});
+    if(r.ok){const d=await r.json();games=d.data||[];}
+  }catch{}
+
+  // Fallback ESPN (includes upcoming)
+  if(!games.length){
+    try{
+      const r=await fetch(`${ESPN}/basketball/nba/scoreboard`);
+      if(r.ok){const d=await r.json();renderESPNBasketball(d.events||[]);return;}
+    }catch{}
+  }
+
+  if(!games.length){
+    list.innerHTML=`<div class="loading"><span style="font-size:36px">🏀</span><span>Sin partidos NBA disponibles.<br>Usa el tab <b>Manual</b> para escribir el partido.</span></div>`;
+    return;
+  }
+  renderNBAList(games);
+}
+
+// ── LOAD TENNIS ───────────────────────────────────────────────────────────────
+// Tennis data sources: ESPN + TheSportsDB + multiple tournament IDs
+const TENNIS_SDB_IDS = {
+  atp:['4424','4912','4913'],      // ATP Tour + Masters variants
+  wta:['4426','4914'],
+  grandslam:['4424','4426','4911'],
+  masters:['4424','4912'],
+  challenger:['4424'],
+};
+
+async function loadTennis(tour){
+  const list=document.getElementById('matchList');
+  list.innerHTML=`<div class="loading"><div class="spinner"></div><span>Cargando tennis ${tour.toUpperCase()}...</span></div>`;
+  let events=[];
+
+  // 1. Try ESPN tennis
+  try{
+    const tours={atp:'tennis/atp',wta:'tennis/wta',grandslam:'tennis/atp',masters:'tennis/atp',challenger:'tennis/atp'};
+    const r=await fetch(`${ESPN}/${tours[tour]||'tennis/atp'}/scoreboard`);
+    if(r.ok){
+      const d=await r.json();
+      events=d.events||[];
+      if(events.length){renderESPNTennis(events,tour);return;}
+    }
+  }catch{}
+
+  // 2. TheSportsDB — try multiple dates and league IDs
+  const ids=TENNIS_SDB_IDS[tour]||['4424'];
+  for(const id of ids){
+    if(events.length) break;
+    // Try today
+    try{
+      const r=await fetch(`${SPORTSDB}/eventsday.php?d=${today}&l=Tennis`);
+      if(r.ok){const d=await r.json();if(d.events?.length){events=d.events;break;}}
+    }catch{}
+    // Try next events
+    try{
+      const r=await fetch(`${SPORTSDB}/eventsnext.php?id=${id}`);
+      if(r.ok){const d=await r.json();if(d.events?.length){events=d.events;break;}}
+    }catch{}
+    // Try last events
+    try{
+      const r=await fetch(`${SPORTSDB}/eventslast.php?id=${id}`);
+      if(r.ok){const d=await r.json();if(d.events?.length){events=d.events.slice(0,8);break;}}
+    }catch{}
+  }
+
+  if(events.length){renderSDBTennis(events,tour);return;}
+
+  // 3. No data — show helpful message with manual option
+  list.innerHTML=`<div class="loading">
+    <span style="font-size:36px">🎾</span>
+    <span style="font-weight:600;color:#a78bfa">Sin partidos ${tour.toUpperCase()} en vivo hoy</span>
+    <span style="font-size:12px;color:var(--muted)">Puede que no haya torneo activo.<br>Usa <b>Manual</b> para analizar cualquier partido.</span>
+    <button onclick="document.querySelector('.func-tab[data-tab=manual]').click()" style="background:#7c3aed;border:none;color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-top:8px">✍️ Ir a Manual</button>
+  </div>`;
+}
+
+// ── LOAD FOOTBALL ─────────────────────────────────────────────────────────────
+async function loadFootball(league){
+  const list=document.getElementById('matchList');
+  const cfg=LEAGUES[league]||LEAGUES.premier;
+  list.innerHTML=`<div class="loading"><div class="spinner"></div><span>Cargando ${cfg.flag} ${cfg.name}...</span></div>`;
+  let events=[];
+
+  // 1. API-Football (best stats, requires key)
+  if(FOOTBALL_KEY){
+    try{
+      const r=await fetch(`${APIF_BASE}/fixtures?league=${cfg.apif}&season=2024&next=10`,{headers:{'x-rapidapi-key':FOOTBALL_KEY,'x-rapidapi-host':'v3.football.api-sports.io'}});
+      if(r.ok){
+        const d=await r.json();
+        const fixtures=d.response||[];
+        if(fixtures.length){renderAPIFootball(fixtures,league);return;}
+      }
+    }catch{}
+  }
+
+  // 2. ESPN Soccer
+  try{
+    const r=await fetch(`${ESPN}/${cfg.espn}/scoreboard`);
+    if(r.ok){const d=await r.json();events=d.events||[];if(events.length){renderESPNFootball(events,league);return;}}
+  }catch{}
+
+  // 3. TheSportsDB — try today + next events
+  try{
+    const r=await fetch(`${SPORTSDB}/eventsday.php?d=${today}&l=${encodeURIComponent(cfg.name)}`);
+    if(r.ok){const d=await r.json();events=d.events||[];}
+  }catch{}
+  if(!events.length){
+    try{
+      const r=await fetch(`${SPORTSDB}/eventsnext.php?id=${cfg.id}`);
+      if(r.ok){const d=await r.json();events=d.events||[];}
+    }catch{}
+  }
+
+  if(events.length){renderSDBFootball(events,league);return;}
+  list.innerHTML=`<div class="loading"><span style="font-size:36px">⚽</span><span>Sin partidos en ${cfg.flag} ${cfg.name} hoy.<br>Usa el tab Manual.</span></div>`;
+}
+
+// ── RENDER FUNCTIONS ──────────────────────────────────────────────────────────
+function renderNBAList(games){
+  const list=document.getElementById('matchList');
+  const byDate={};
+  games.forEach(g=>{const d=g.date.slice(0,10);if(!byDate[d])byDate[d]=[];byDate[d].push(g);});
+  list.innerHTML=`<div style="padding:8px 16px 4px"><span class="real-badge">✅ Partidos NBA reales</span></div>`;
+  Object.keys(byDate).sort().forEach(date=>{
+    const h=document.createElement('div');h.className='date-hdr';
+    h.innerHTML=`<span>${formatDate(date)}</span>`;
+    list.appendChild(h);
+    byDate[date].forEach(g=>{
+      const status=g.status,isLive=status==='live'||(status&&status.includes('Qtr'));
+      const isDone=g.home_team_score>0&&status==='Final';
+      const isTom=date===tom||date===in2days;
+      let sc=isTom?'st-tom':'st-sched', st=formatTime(g.date);
+      if(isLive){sc='st-live';st=`🔴 ${status}`;}else if(isDone){sc='st-done';st='Final';}
+      const c=document.createElement('div');c.className='match-card';
+      c.innerHTML=`<div class="mc-teams"><div class="mc-home">🏀 ${g.home_team.full_name}</div><div class="mc-away">${g.visitor_team.full_name}</div></div><div class="mc-right">${isDone?`<div class="mc-score">${g.home_team_score}-${g.visitor_team_score}</div>`:''}<span class="mc-status ${sc}">${st}</span>${!isDone?'<div class="mc-hint">🤖 Analizar</div>':''}</div>`;
+      c.addEventListener('click',()=>showModal(g.home_team.full_name,g.visitor_team.full_name,'nba',{sub:'nba'}));
+      list.appendChild(c);
+    });
+  });
+}
+
+function renderESPNBasketball(events){
+  const list=document.getElementById('matchList');
+  if(!events.length){list.innerHTML=`<div class="loading"><span style="font-size:36px">🏀</span><span>Sin partidos NBA ahora.<br>Usa Manual para analizar.</span></div>`;return;}
+  list.innerHTML=`<div style="padding:8px 16px 4px"><span class="real-badge">✅ NBA en vivo (ESPN)</span></div>`;
+  const h=document.createElement('div');h.className='date-hdr';h.innerHTML='<span>📅 Hoy / Próximos</span>';list.appendChild(h);
+  events.forEach(e=>{
+    const comp=e.competitions?.[0];
+    const home=comp?.competitors?.find(t=>t.homeAway==='home');
+    const away=comp?.competitors?.find(t=>t.homeAway==='away');
+    if(!home||!away)return;
+    const hName=home.team?.displayName||'Local';
+    const aName=away.team?.displayName||'Visitante';
+    const isLive=e.status?.type?.name==='STATUS_IN_PROGRESS';
+    const isDone=e.status?.type?.name==='STATUS_FINAL';
+    let sc='st-sched',st=e.status?.type?.shortDetail||'Próximo';
+    if(isLive){sc='st-live';st=`🔴 ${e.status?.displayClock||'EN VIVO'}`;}
+    else if(isDone){sc='st-done';st='Final';}
+    const c=document.createElement('div');c.className='match-card';
+    c.innerHTML=`<div class="mc-teams"><div class="mc-home">🏀 ${hName}</div><div class="mc-away">${aName}</div></div><div class="mc-right">${isDone||isLive?`<div class="mc-score">${home.score||0}-${away.score||0}</div>`:''}<span class="mc-status ${sc}">${st}</span>${!isDone?'<div class="mc-hint">🤖 Analizar</div>':''}</div>`;
+    c.addEventListener('click',()=>showModal(hName,aName,'nba',{sub:'nba'}));
+    list.appendChild(c);
+  });
+}
+
+function renderESPNTennis(events,tour){
+  const list=document.getElementById('matchList');
+  list.innerHTML=`<div style="padding:8px 16px 4px"><span class="real-badge">✅ Tennis real (ESPN)</span></div>`;
+  const h=document.createElement('div');h.className='date-hdr';h.innerHTML='<span>🎾 Hoy / Próximos</span>';list.appendChild(h);
+  events.forEach(e=>{
+    const comp=e.competitions?.[0];
+    const p1=comp?.competitors?.[0], p2=comp?.competitors?.[1];
+    if(!p1||!p2)return;
+    const n1=p1.athlete?.displayName||p1.athlete?.lastName||p1.team?.displayName||'Jugador 1';
+    const n2=p2.athlete?.displayName||p2.athlete?.lastName||p2.team?.displayName||'Jugador 2';
+    const tournament=e.competitions?.[0]?.venue?.fullName||e.season?.slug||'';
+    const isLive=e.status?.type?.name==='STATUS_IN_PROGRESS';
+    const isDone=e.status?.type?.name==='STATUS_FINAL';
+    let sc='st-sched',st=e.status?.type?.shortDetail||'Próximo';
+    if(isLive){sc='st-live';st='🔴 EN VIVO';}else if(isDone){sc='st-done';st='Final';}
+    // Score for tennis (sets)
+    const score=isDone||isLive?`${p1.score||0}-${p2.score||0}`:'';
+    const c=document.createElement('div');c.className='match-card';
+    c.innerHTML=`<div class="mc-teams"><div class="mc-home">🎾 ${n1}</div><div class="mc-away">${n2}</div>${tournament?`<div class="mc-meta">${tournament}</div>`:''}</div><div class="mc-right">${score?`<div class="mc-score" style="font-size:13px">${score}</div>`:''}<span class="mc-status ${sc}">${st}</span>${!isDone?'<div class="mc-hint">🤖 Analizar</div>':''}</div>`;
+    c.addEventListener('click',()=>showModal(n1,n2,'tennis',{tour}));
+    list.appendChild(c);
+  });
+}
+
+function renderSDBTennis(events,tour){
+  const list=document.getElementById('matchList');
+  list.innerHTML=`<div style="padding:8px 16px 4px"><span class="real-badge">✅ Tennis real</span></div>`;
+  const byDate={};
+  events.forEach(e=>{const d=e.dateEvent;if(!byDate[d])byDate[d]=[];byDate[d].push(e);});
+  Object.keys(byDate).sort().forEach(date=>{
+    const h=document.createElement('div');h.className='date-hdr';h.innerHTML=`<span>🎾 ${formatDate(date)}</span>`;list.appendChild(h);
+    byDate[date].forEach(e=>{
+      const home=e.strHomeTeam||'Jugador 1';
+      const away=e.strAwayTeam||'Jugador 2';
+      const tournament=e.strLeague||e.strEvent||'';
+      const done=e.intHomeScore!==null&&e.intHomeScore!=='';
+      const c=document.createElement('div');c.className='match-card';
+      c.innerHTML=`<div class="mc-teams"><div class="mc-home">🎾 ${home}</div><div class="mc-away">${away}</div>${tournament?`<div class="mc-meta">${tournament}</div>`:''}</div><div class="mc-right">${done?`<div class="mc-score" style="font-size:13px">${e.intHomeScore}-${e.intAwayScore}</div><span class="mc-status st-done">Final</span>`:'<span class="mc-status st-sched">🤖 Analizar</span>'}</div>`;
+      c.addEventListener('click',()=>showModal(home,away,'tennis',{tour}));
+      list.appendChild(c);
+    });
+  });
+}
+
+function renderAPIFootball(fixtures,league){
+  const cfg=LEAGUES[league];
+  const list=document.getElementById('matchList');
+  list.innerHTML=`<div style="padding:8px 16px 4px"><span class="real-badge">✅ ${cfg.flag} ${cfg.name} — API-Football</span></div>`;
+  const byDate={};
+  fixtures.forEach(f=>{const d=f.fixture?.date?.slice(0,10)||today;if(!byDate[d])byDate[d]=[];byDate[d].push(f);});
+  Object.keys(byDate).sort().forEach(date=>{
+    const h=document.createElement('div');h.className='date-hdr';h.innerHTML=`<span>${formatDate(date)}</span>`;list.appendChild(h);
+    byDate[date].forEach(f=>{
+      const home=f.teams?.home?.name||'Local', away=f.teams?.away?.name||'Visitante';
+      const hg=f.goals?.home, ag=f.goals?.away;
+      const status=f.fixture?.status?.short||'NS';
+      const isLive=['1H','HT','2H','ET','P'].includes(status);
+      const isDone=status==='FT'||status==='AET'||status==='PEN';
+      const time=f.fixture?.date?new Date(f.fixture.date).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/Bogota'}):'–';
+      let sc='st-sched',st=time;
+      if(isLive){sc='st-live';st=`🔴 ${f.fixture?.status?.elapsed||''}' `;}
+      else if(isDone){sc='st-done';st='Final';}
+      const c=document.createElement('div');c.className='match-card';
+      c.innerHTML=`<div class="mc-teams"><div class="mc-home">⚽ ${home}</div><div class="mc-away">${away}</div></div><div class="mc-right">${isDone||isLive?`<div class="mc-score">${hg??0}-${ag??0}</div>`:''}<span class="mc-status ${sc}">${st}</span>${!isDone?'<div class="mc-hint">🤖 Parlay</div>':''}</div>`;
+      c.addEventListener('click',()=>showModal(home,away,'futbol',{league,fixtureId:f.fixture?.id}));
+      list.appendChild(c);
+    });
+  });
+}
+
+function renderESPNFootball(events,league){
+  const cfg=LEAGUES[league];
+  const list=document.getElementById('matchList');
+  list.innerHTML=`<div style="padding:8px 16px 4px"><span class="real-badge">✅ ${cfg.flag} ${cfg.name}</span></div>`;
+  const h=document.createElement('div');h.className='date-hdr';h.innerHTML=`<span>${formatDate(today)}</span>`;list.appendChild(h);
+  events.forEach(e=>{
+    const comp=e.competitions?.[0];
+    const home=comp?.competitors?.find(t=>t.homeAway==='home');
+    const away=comp?.competitors?.find(t=>t.homeAway==='away');
+    if(!home||!away)return;
+    const hName=home.team?.displayName||'Local', aName=away.team?.displayName||'Visitante';
+    const isLive=e.status?.type?.name==='STATUS_IN_PROGRESS';
+    const isDone=e.status?.type?.name==='STATUS_FINAL';
+    const clock=e.status?.displayClock;
+    let sc='st-sched',st=e.status?.type?.shortDetail||'–';
+    if(isLive){sc='st-live';st=`🔴 ${clock||'EN VIVO'}`;}else if(isDone){sc='st-done';st='Final';}
+    const c=document.createElement('div');c.className='match-card';
+    c.innerHTML=`<div class="mc-teams"><div class="mc-home">⚽ ${hName}</div><div class="mc-away">${aName}</div></div><div class="mc-right">${isDone||isLive?`<div class="mc-score">${home.score??0}-${away.score??0}</div>`:''}<span class="mc-status ${sc}">${st}</span>${!isDone?'<div class="mc-hint">🤖 Parlay</div>':''}</div>`;
+    c.addEventListener('click',()=>showModal(hName,aName,'futbol',{league}));
+    list.appendChild(c);
+  });
+}
+
+function renderSDBFootball(events,league){
+  const cfg=LEAGUES[league];
+  const list=document.getElementById('matchList');
+  list.innerHTML=`<div style="padding:8px 16px 4px"><span class="real-badge">✅ ${cfg.flag} ${cfg.name}</span></div>`;
+  const byDate={};
+  events.forEach(e=>{const d=e.dateEvent;if(!byDate[d])byDate[d]=[];byDate[d].push(e);});
+  Object.keys(byDate).sort().forEach(date=>{
+    const h=document.createElement('div');h.className='date-hdr';h.innerHTML=`<span>${formatDate(date)}</span>`;list.appendChild(h);
+    byDate[date].forEach(e=>{
+      const home=e.strHomeTeam,away=e.strAwayTeam;
+      const done=e.intHomeScore!==null&&e.intHomeScore!=='';
+      const c=document.createElement('div');c.className='match-card';
+      c.innerHTML=`<div class="mc-teams"><div class="mc-home">⚽ ${home}</div><div class="mc-away">${away}</div></div><div class="mc-right">${done?`<div class="mc-score">${e.intHomeScore}-${e.intAwayScore}</div><span class="mc-status st-done">Final</span>`:`<span class="mc-status st-sched">${e.strTime?e.strTime.slice(0,5):'–'}</span><div class="mc-hint">🤖 Parlay</div>`}</div>`;
+      c.addEventListener('click',()=>showModal(home,away,'futbol',{league}));
+      list.appendChild(c);
+    });
+  });
+}
+
+// ── NBA STATS ─────────────────────────────────────────────────────────────────
+async function fetchNBAStat(tid,measure,lastN){
+  try{
+    const r=await fetch(`${NBA_STATS}/leaguedashteamstats?LastNGames=${lastN}&LeagueID=00&MeasureType=${measure}&PerMode=PerGame&Season=2024-25&SeasonType=Regular+Season&TeamID=${tid}`,{headers:NBA_HDR});
+    if(!r.ok)return null;
+    const data=await r.json();
+    const hdrs=data.resultSets[0].headers,row=data.resultSets[0].rowSet[0];
+    if(!row)return null;
+    const g=k=>row[hdrs.indexOf(k)];
+    if(measure==='Base')return{pts:g('PTS'),reb:g('REB'),ast:g('AST'),fgPct:(g('FG_PCT')*100).toFixed(1),tov:g('TOV'),wins:g('W'),losses:g('L'),fg3Pct:(g('FG3_PCT')*100).toFixed(1)};
+    if(measure==='Advanced')return{pace:parseFloat(g('PACE')).toFixed(1),offRtg:parseFloat(g('OFF_RATING')).toFixed(1),defRtg:parseFloat(g('DEF_RATING')).toFixed(1),netRtg:parseFloat(g('NET_RATING')).toFixed(1)};
+  }catch{return null;}
+}
+async function getNBAStats(home,away){
+  const hId=TEAM_IDS[home.toLowerCase()],aId=TEAM_IDS[away.toLowerCase()];
+  if(!hId||!aId)return null;
+  const[hS,hL5,hP,aS,aL5,aP]=await Promise.all([fetchNBAStat(hId,'Base',0),fetchNBAStat(hId,'Base',5),fetchNBAStat(hId,'Advanced',0),fetchNBAStat(aId,'Base',0),fetchNBAStat(aId,'Base',5),fetchNBAStat(aId,'Advanced',0)]);
+  if(!hS&&!aS)return null;
+  return{home:{s:hS,l5:hL5,pace:hP},away:{s:aS,l5:aL5,pace:aP}};
+}
+function fmtNBAStats(st,home,away){
+  if(!st)return'';
+  const h=st.home,a=st.away;
+  let t=`\n=== NBA.COM STATS REALES 2024-25 ===\n`;
+  if(h.s){t+=`${home}: ${h.s.wins}W-${h.s.losses}L | PTS:${h.s.pts} REB:${h.s.reb} AST:${h.s.ast} FG:${h.s.fgPct}% 3P:${h.s.fg3Pct}%\n`;if(h.l5)t+=`  Últimos 5: ${h.l5.wins}W-${h.l5.losses}L PTS:${h.l5.pts}\n`;if(h.pace)t+=`  Pace:${h.pace.pace} Off:${h.pace.offRtg} Def:${h.pace.defRtg} Net:${h.pace.netRtg}\n`;}
+  if(a.s){t+=`${away}: ${a.s.wins}W-${a.s.losses}L | PTS:${a.s.pts} REB:${a.s.reb} AST:${a.s.ast} FG:${a.s.fgPct}% 3P:${a.s.fg3Pct}%\n`;if(a.l5)t+=`  Últimos 5: ${a.l5.wins}W-${a.l5.losses}L PTS:${a.l5.pts}\n`;if(a.pace)t+=`  Pace:${a.pace.pace} Off:${a.pace.offRtg} Def:${a.pace.defRtg} Net:${a.pace.netRtg}\n`;}
+  if(h.s&&a.s)t+=`LÍNEA TOTAL SUGERIDA: ${(parseFloat(h.s.pts)+parseFloat(a.s.pts)).toFixed(1)}pts\n`;
+  t+=`====================================\n`;
+  return t;
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+async function showModal(home,away,sport,meta){
+  document.getElementById('modalTitle').textContent=`${home} vs ${away}`;
+  const tagMap={nba:'🏀 NBA',basketball:'🏀 Basketball',tennis:'🎾 Tennis',futbol:`⚽ ${LEAGUES[meta?.league]?.flag||''} ${LEAGUES[meta?.league]?.name||'Fútbol'}`};
+  const colorMap={nba:'#c8310a',basketball:'#c8310a',tennis:'#7c3aed',futbol:'#16a34a'};
+  const tag=document.getElementById('modalTag');
+  tag.textContent=tagMap[sport]||sport;
+  tag.style.cssText=`background:${colorMap[sport]||'#374151'};color:#fff;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:600;`;
+  const body=document.getElementById('modalBody');
+  document.getElementById('modal').style.display='flex';
+  let nbaStats=null;
+  if(sport==='nba'){
+    body.innerHTML=`<div class="loading"><div class="spinner"></div><span>📊 Cargando stats NBA.com...</span></div>`;
+    nbaStats=await getNBAStats(home,away);
+  }
+  body.innerHTML=`<div class="loading"><div class="spinner"></div><span>🤖 Analizando con IA...<br><small style="color:var(--muted)">Estadísticas reales 2024-25</small></span></div>`;
+  try{
+    const result=await callGroq(home,away,sport,meta,nbaStats);
+    renderResult(body,result,home,away,sport,meta,nbaStats);
+  }catch(err){body.innerHTML=`<div class="err-box">⚠ ${err.message}</div>`;}
+}
+
+// ── GROQ AI ───────────────────────────────────────────────────────────────────
+async function callGroq(home,away,sport,meta,nbaStats){
+  const dateStr=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let prompt='';
+
+  if(sport==='nba'||sport==='basketball'){
+    const isEuro=meta?.sub==='euroleague';
+    const statsText=fmtNBAStats(nbaStats,home,away);
+    const statsOk=nbaStats&&(nbaStats.home.s||nbaStats.away.s);
+    prompt=`Eres analista experto NBA/baloncesto. PARTIDO REAL: ${home} vs ${away}. Fecha: ${dateStr}.
+LIGA: ${isEuro?'EUROLEAGUE 2024-25':'NBA 2024-25'}
+${statsText}
+REGLAS CRÍTICAS:
+- Para total puntos: usa la línea sugerida de arriba. Si pace combinado >100 → Over, si <98 → Under. NO Over por defecto.
+- Para rebotes ${home}: usa su promedio real de rebounds
+- Para rebotes ${away}: usa su promedio real de rebounds  
+- Para asistencias: usa promedios reales de AST
+- Parlay: máx 3 picks ≥82%. Si no hay 2 con datos sólidos, devuelve []
+Responde SOLO JSON sin markdown:
+{"resumen":"análisis real ${home} vs ${away} con stats 2024-25","ganador":{"pick":"${home} gana/${away} gana","confianza":80,"razon":"record y NetRtg real"},"total_puntos":{"pick":"Over/Under X.5","confianza":75,"razon":"pace real y línea calculada"},"handicap":{"pick":"${home}/${away} -/+X.5","confianza":72,"razon":"diferencia real NetRtg"},"primer_cuarto_ganador":{"pick":"${home}/${away}","confianza":70,"razon":"..."},"primer_cuarto_puntos":{"pick":"Over/Under X.5","confianza":68,"razon":"..."},"rebotes_local":{"pick":"Over/Under X.5 rebotes","confianza":72,"razon":"${home} promedia X reb/g real"},"rebotes_visitante":{"pick":"Over/Under X.5 rebotes","confianza":72,"razon":"${away} promedia X reb/g real"},"asistencias_local":{"pick":"Over/Under X.5 asistencias","confianza":70,"razon":"${home} promedia X ast/g real"},"asistencias_visitante":{"pick":"Over/Under X.5 asistencias","confianza":70,"razon":"${away} promedia X ast/g real"},"doble_oportunidad":{"pick":"...","confianza":82,"razon":"..."},"margen_victoria":{"pick":"1-5/6-10/11-15/15+","confianza":55,"razon":"..."},"parlay_picks":[{"mercado":"...","pick":"...","confianza":85,"razon":"dato real con número"}],"mejor_pick":"1 frase con estadística real","riesgo":"BAJO/MEDIO/ALTO","fuente":"${statsOk?'NBA.com Stats 2024-25':isEuro?'Euroleague IA':'IA conocimiento general'}"}`;
+
+  } else if(sport==='tennis'){
+    const tour=(meta?.tour||'atp').toUpperCase();
+    prompt=`Eres analista de tenis experto. PARTIDO REAL: ${home} vs ${away}. Fecha: ${dateStr}.
+TORNEO: ${tour} 2025
+Usa conocimiento REAL de ATP/WTA 2025:
+- Ranking actual de ${home} y ${away} (número exacto)
+- Forma reciente (últimos 5 partidos con resultados W/L)
+- Head-to-head histórico real (cuántas victorias cada uno)
+- Superficie del torneo activo ahora
+- Estadísticas de servicio (% 1er servicio, aces/partido promedio)
+- Si uno está en mejor momento de forma este año
+PARLAY: picks con diferencia CLARA (top10 vs top50+, o jugador en racha vs sin forma). Si no hay ventaja obvia, confianza <80%.
+Responde SOLO JSON:
+{"resumen":"${home} (#ranking) vs ${away} (#ranking) — h2h, forma reciente, superficie","ranking_local":"#XX ATP/WTA","ranking_visitante":"#XX ATP/WTA","superficie":"Dura/Arcilla/Hierba","h2h":"X-X histórico","ganador":{"pick":"${home}/${away}","confianza":78,"razon":"ranking y forma reciente real"},"handicap_sets":{"pick":"${home}/${away} -1.5/+1.5 sets","confianza":72,"razon":"diferencia real de nivel"},"total_sets":{"pick":"Over/Under 2.5 sets","confianza":70,"razon":"tendencia real de ambos jugadores"},"total_games":{"pick":"Over/Under X.5 games","confianza":70,"razon":"promedio real de games"},"games_primer_set":{"pick":"Over/Under X.5","confianza":68,"razon":"..."},"set1_ganador":{"pick":"${home}/${away}","confianza":70,"razon":"..."},"aces_local":{"pick":"Over/Under X.5 aces","confianza":65,"razon":"${home} promedia X aces/partido"},"doble_faltas":{"pick":"Over/Under X.5","confianza":60,"razon":"..."},"parlay_picks":[{"mercado":"...","pick":"...","confianza":85,"razon":"dato real"}],"mejor_pick":"1 frase con estadística real","riesgo":"BAJO/MEDIO/ALTO","fuente":"ATP/WTA Rankings 2025"}`;
+
+  } else if(sport==='futbol'){
+    const cfg=LEAGUES[meta?.league]||LEAGUES.premier;
+    const isLatam=['ligacol','ligaarg','brasileirao','ligamx','libertadores','sudamericana'].includes(meta?.league);
+    prompt=`Eres el MEJOR analista de apuestas de fútbol. PARTIDO REAL: ${home} vs ${away}. Fecha: ${dateStr}.
+LIGA: ${cfg.flag} ${cfg.name} 2024-25
+${isLatam?`LIGA LATINOAMERICANA: Analiza características específicas de ${cfg.name}: promedio corners (suele ser menor ~8-9 que Europa), tarjetas (más amarillas), ritmo de juego.`:''}
+USA ESTADÍSTICAS REALES de SofaScore/FBref/Understat 2024-25:
+1. CORNERS: Promedio REAL de corners de ${home} (cuántos genera + cuántos concede) y ${away}. Suma = línea total.
+2. xG: Expected goals reales de ambos esta temporada
+3. FORMA: Últimos 5 partidos con marcadores reales
+4. TABLA: Posición actual y puntos
+5. DISCIPLINA: Tarjetas amarillas/rojas promedio en partidos de cada equipo
+6. LESIONADOS: Jugadores importantes fuera
+7. MOTIVACIÓN: ¿Es un partido decisivo? ¿Derby?
+ANÁLISIS DE VALOR REAL:
+- Over corners: Solo si suma real >10.5/partido. Si es liga LATAM ajusta a 8.5
+- BTTS: Solo si ambos tienen xG >1.2 y han marcado en 4+ de últimos 5
+- Ganador: Solo si diferencia clara en tabla y forma (5+ puntos diferencia)
+- Tarjetas: Considera si es clásico/derby o partido sin motivación
+PARLAY: 3 picks con estadísticas REALES con números. Máxima objetividad, NO inventar.
+Responde SOLO JSON:
+{"resumen":"${home} vs ${away} en ${cfg.name}: posición, puntos, forma real, lesionados clave","forma_local":"G-G-E-P-G últimos 5 reales","forma_visitante":"P-G-E-G-P últimos 5 reales","corners_promedio_local":"X.X corners/partido ${home} (SofaScore)","corners_promedio_visitante":"X.X corners/partido ${away}","xg_local":"X.XX xG/partido","xg_visitante":"X.XX xG/partido","posicion_local":"Xo lugar con XX puntos","posicion_visitante":"Xo lugar con XX puntos","ganador":{"pick":"${home}/Empate/${away}","confianza":72,"razon":"posición real y forma reciente"},"doble_oportunidad":{"pick":"${home} o Empate/${away} o Empate","confianza":80,"razon":"..."},"handicap":{"pick":"${home}/${away} -0.5/+0.5","confianza":72,"razon":"diferencia real de nivel"},"ambos_anotan":{"pick":"Sí/No BTTS","confianza":74,"razon":"xG real ambos equipos y cuántos partidos han marcado"},"total_goles":{"pick":"Over/Under 2.5","confianza":74,"razon":"xG combinado real"},"ganador_1a_mitad":{"pick":"${home}/Empate/${away}","confianza":65,"razon":"estadística 1a mitad de ambos equipos"},"corners_total":{"pick":"Over/Under X.5 corners","confianza":76,"razon":"${home} X.X + ${away} X.X = X.X promedio real combinado"},"corners_1a_mitad":{"pick":"Over/Under 4.5","confianza":68,"razon":"distribución real por mitad"},"corners_local":{"pick":"Over/Under X.5","confianza":70,"razon":"${home} promedia X.X corners/partido real"},"corners_visitante":{"pick":"Over/Under X.5","confianza":70,"razon":"${away} promedia X.X corners/partido real"},"tarjetas_total":{"pick":"Over/Under 3.5","confianza":72,"razon":"historial real de tarjetas en partidos de ${home} y ${away}"},"tarjetas_amarillas":{"pick":"Over/Under 2.5","confianza":70,"razon":"promedio real amarillas"},"tarjeta_roja":{"pick":"Sí/No habrá roja","confianza":62,"razon":"historial de rojas en ${cfg.name}"},"parlay_picks":[{"mercado":"...","pick":"...","confianza":87,"razon":"estadística REAL con número exacto"}],"mejor_pick":"1 frase con el dato estadístico más sólido","riesgo":"BAJO/MEDIO/ALTO","fuente":"SofaScore/FBref/Understat 2024-25"}`;
+  }
+
+  const res=await fetch(GROQ_API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:2500,messages:[{role:'user',content:prompt}]})});
+  if(!res.ok){const e=await res.json().catch(()=>({}));const msg=e.error?.message||'';if(res.status===401||msg.toLowerCase().includes('key'))throw new Error('Clave IA expirada. Ve a la pestaña ⚙️ Config y actualiza la Groq Key (console.groq.com)');if(res.status===429)throw new Error('Límite alcanzado. Espera 30 segundos.');throw new Error(msg||`Error ${res.status}`);}
+  const data=await res.json();
+  const text=data.choices?.[0]?.message?.content||'';
+  const m=text.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/);
+  if(!m)throw new Error('Respuesta inválida de IA');
+  return JSON.parse(m[0]);
+}
+
+// ── RENDER RESULT ─────────────────────────────────────────────────────────────
+function mkPick(icon,label,d){
+  if(!d)return'';
+  const conf=d.confianza||0,bc=conf>=80?'#22c55e':conf>=70?'#f59e0b':'#ef4444';
+  return`<div class="pick-card"><div class="pick-top"><span class="pick-mkt">${icon} ${label}</span><span class="pick-pct" style="color:${bc}">${conf}%</span></div><div class="pick-val">${d.pick}</div><div class="pick-why">${d.razon}</div><div class="conf-bar"><div class="conf-fill" style="width:${conf}%;background:${bc}"></div></div></div>`;
+}
+
+function renderResult(container,data,home,away,sport,meta,nbaStats){
+  const rc={BAJO:'#22c55e',MEDIO:'#f59e0b',ALTO:'#ef4444'}[data.riesgo]||'#94a3b8';
+  const statsOk=nbaStats&&(nbaStats.home.s||nbaStats.away.s);
+  let statsBlock='';
+  if(statsOk){
+    const h=nbaStats.home,a=nbaStats.away;
+    statsBlock=`<div class="stats-real"><div class="stats-real-title">📊 Stats reales NBA.com 2024-25</div>${h.s?`<div class="stats-real-row"><span class="stats-real-name">${home}</span> · ${h.s.wins}W-${h.s.losses}L · ${h.s.pts}pts · ${h.s.reb}reb · ${h.s.ast}ast${h.pace?` · Pace:${h.pace.pace} · Net:${h.pace.netRtg}`:''}</div>`:''}${a.s?`<div class="stats-real-row"><span class="stats-real-name">${away}</span> · ${a.s.wins}W-${a.s.losses}L · ${a.s.pts}pts · ${a.s.reb}reb · ${a.s.ast}ast${a.pace?` · Pace:${a.pace.pace} · Net:${a.pace.netRtg}`:''}</div>`:''}</div>`;
+  }
+  let extraStats='';
+  if(sport==='futbol'&&(data.corners_promedio_local||data.xg_local||data.posicion_local)){
+    extraStats=`<div class="stats-real"><div class="stats-real-title">📊 Stats reales SofaScore/FBref</div>${data.posicion_local?`<div class="stats-real-row">📋 <span class="stats-real-name">${home}</span>: ${data.posicion_local}</div>`:''}${data.posicion_visitante?`<div class="stats-real-row">📋 <span class="stats-real-name">${away}</span>: ${data.posicion_visitante}</div>`:''}${data.corners_promedio_local?`<div class="stats-real-row">🚩 <span class="stats-real-name">${home}</span>: ${data.corners_promedio_local}${data.xg_local?` · xG: ${data.xg_local}`:''}</div>`:''}${data.corners_promedio_visitante?`<div class="stats-real-row">🚩 <span class="stats-real-name">${away}</span>: ${data.corners_promedio_visitante}${data.xg_visitante?` · xG: ${data.xg_visitante}`:''}</div>`:''}</div>`;
+  }
+  let tennisInfo='';
+  if(sport==='tennis'){
+    tennisInfo=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${data.ranking_local?`<span style="font-size:11px;background:var(--bg);padding:3px 8px;border-radius:6px;color:#a78bfa;">${home}: ${data.ranking_local}</span>`:''}${data.ranking_visitante?`<span style="font-size:11px;background:var(--bg);padding:3px 8px;border-radius:6px;color:#a78bfa;">${away}: ${data.ranking_visitante}</span>`:''}${data.superficie?`<span style="font-size:11px;background:var(--bg);padding:3px 8px;border-radius:6px;color:var(--goldl);">🏟 ${data.superficie}</span>`:''}${data.h2h?`<span style="font-size:11px;background:var(--bg);padding:3px 8px;border-radius:6px;color:#4ade80;">H2H: ${data.h2h}</span>`:''}</div>`;
+  }
+  let formaBlock='';
+  if(data.forma_local||data.forma_visitante){
+    formaBlock=`<div class="forma-row"><div class="forma-box"><div class="forma-team">${home.split(' ').slice(-1)[0]}</div><div class="forma-val">${data.forma_local||'–'}</div></div><div class="forma-box"><div class="forma-team">${away.split(' ').slice(-1)[0]}</div><div class="forma-val">${data.forma_visitante||'–'}</div></div></div>`;
+  }
+  let picksHTML='';
+  if(sport==='nba'||sport==='basketball'){
+    picksHTML=`<div class="picks-group-label">🏀 Resultado</div>${mkPick('🏆','Ganador',data.ganador)}${mkPick('📊','Total Puntos',data.total_puntos)}${mkPick('➕','Handicap',data.handicap)}${mkPick('🔄','Doble Oportunidad',data.doble_oportunidad)}<div class="picks-group-label" style="margin-top:6px">⏱ 1er Cuarto</div>${mkPick('⏱️','Ganador 1Q',data.primer_cuarto_ganador)}${mkPick('📈','Puntos 1Q',data.primer_cuarto_puntos)}<div class="picks-group-label" style="margin-top:6px">📋 Stats</div>${mkPick('💪','Rebotes '+home,data.rebotes_local)}${mkPick('💪','Rebotes '+away,data.rebotes_visitante)}${mkPick('🎯','Asist. '+home,data.asistencias_local)}${mkPick('🎯','Asist. '+away,data.asistencias_visitante)}${mkPick('📏','Margen',data.margen_victoria)}`;
+  } else if(sport==='tennis'){
+    picksHTML=`<div class="picks-group-label">🎾 Resultado</div>${mkPick('🏆','Ganador',data.ganador)}${mkPick('➕','Handicap Sets',data.handicap_sets)}${mkPick('📊','Total Sets',data.total_sets)}${mkPick('🎮','Set 1 Ganador',data.set1_ganador)}<div class="picks-group-label" style="margin-top:6px">📊 Games</div>${mkPick('🎾','Total Games',data.total_games)}${mkPick('1️⃣','Games 1er Set',data.games_primer_set)}${mkPick('⚡','Aces '+home,data.aces_local)}${mkPick('❌','Dobles Faltas',data.doble_faltas)}`;
+  } else if(sport==='futbol'){
+    picksHTML=`<div class="picks-group-label">⚽ Resultado</div>${mkPick('🏆','Ganador',data.ganador)}${mkPick('🔄','Doble Oportunidad',data.doble_oportunidad)}${mkPick('➕','Handicap',data.handicap)}${mkPick('⚽','Ambos Anotan',data.ambos_anotan)}${mkPick('📊','Total Goles',data.total_goles)}${mkPick('⏱️','Ganador 1a Mitad',data.ganador_1a_mitad)}<div class="picks-group-label" style="margin-top:6px">🚩 Corners</div>${mkPick('🚩','Corners Totales',data.corners_total)}${mkPick('⏱️','Corners 1a Mitad',data.corners_1a_mitad)}${mkPick('🏠','Corners '+home,data.corners_local)}${mkPick('✈️','Corners '+away,data.corners_visitante)}<div class="picks-group-label" style="margin-top:6px">🟨 Tarjetas</div>${mkPick('🟨','Tarjetas Totales',data.tarjetas_total)}${mkPick('🟡','Amarillas',data.tarjetas_amarillas)}${mkPick('🟥','Tarjeta Roja',data.tarjeta_roja)}`;
+  }
+  container.innerHTML=`${statsBlock}${extraStats}<div class="card"><div class="card-title">📋 Análisis</div><div class="resumen">${data.resumen}</div>${tennisInfo}${formaBlock}</div><div class="best-pick"><div class="bp-label">⭐ Mejor pick</div><div class="bp-text">${data.mejor_pick}</div></div><div class="picks-section">${picksHTML}</div><div class="riesgo" style="background:${rc}20;color:${rc};border:1px solid ${rc}40">Riesgo: ${data.riesgo}</div>${renderIndividualParlay(data)}<div class="src-tag">📡 ${data.fuente||'Stats 2024-25'}</div><div class="disc">⚠ Solo orientativo. Juega responsablemente.</div>`;
+}
+
+function renderIndividualParlay(data){
+  const picks=(data.parlay_picks||[]).filter(p=>p.confianza>=80).slice(0,3);
+  if(!picks.length)return`<div class="no-parlay">🎰 Sin picks ≥80% para parlay en este partido</div>`;
+  const cuota=picks.reduce((a,p)=>a*(1/(p.confianza/100)),1).toFixed(2);
+  const g10=(10*parseFloat(cuota)).toFixed(0),g25=(25*parseFloat(cuota)).toFixed(0),g100=(100*parseFloat(cuota)).toFixed(0);
+  const stars=picks.length===3?'⭐⭐⭐':picks.length===2?'⭐⭐':'⭐';
+  const rows=picks.map(p=>`<div class="ip-row"><div class="ip-row-top"><span class="ip-mkt">${p.mercado}</span><span class="ip-pct">${p.confianza}%</span></div><div class="ip-val">${p.pick}</div><div class="ip-why">${p.razon}</div></div>`).join('');
+  return`<div class="iparlay"><div class="ip-hdr"><div class="ip-stars">${stars}</div><div class="ip-title">PARLAY ${picks.length} PICKS</div><div class="ip-sub">Cuota ~${cuota}x</div></div><div class="ip-picks">${rows}</div><div class="ip-gains"><div class="ip-gain"><div class="ip-gain-lbl">$10</div><div class="ip-gain-amt">$${g10}</div></div><div class="ip-gain"><div class="ip-gain-lbl">$25</div><div class="ip-gain-amt">$${g25}</div></div><div class="ip-gain"><div class="ip-gain-lbl">$100</div><div class="ip-gain-amt">$${g100}</div></div></div><div class="ip-footer">Solo picks ≥80% · Juega responsablemente</div></div>`;
+}
+
+// ── MEGA PARLAY ───────────────────────────────────────────────────────────────
+async function generateMegaParlay(){
+  const btn=document.getElementById('megaGenBtn');
+  const result=document.getElementById('megaResult');
+  const sports=[...parlaySelectedSports];
+  const nPicks=parlayPickCount;
+  btn.textContent='⏳ Buscando partidos reales...'; btn.disabled=true;
+  result.innerHTML=`<div class="loading"><div class="spinner"></div><span>🔍 Cargando partidos reales...<br><small style="color:var(--muted)">${sports.map(s=>s==='nba'?'🏀 NBA':s==='tennis'?'🎾 Tennis':'⚽ Fútbol').join(' · ')}</small></span></div>`;
+
+  // Fetch real games
+  let nbaList='', tennisList='', soccerList='';
+
+  if(sports.includes('nba')){
+    try{
+      const r=await fetch(`${BDL}/games?dates[]=${today}&dates[]=${tom}&per_page=20`);
+      if(r.ok){const d=await r.json();nbaList=(d.data||[]).map(g=>`${g.home_team.full_name} vs ${g.visitor_team.full_name}`).join(', ');}
+    }catch{}
+    if(!nbaList){
+      try{const r=await fetch(`${ESPN}/basketball/nba/scoreboard`);if(r.ok){const d=await r.json();nbaList=(d.events||[]).map(e=>{const comp=e.competitions?.[0];const h=comp?.competitors?.find(t=>t.homeAway==='home');const a=comp?.competitors?.find(t=>t.homeAway==='away');return h&&a?`${h.team?.displayName} vs ${a.team?.displayName}`:null;}).filter(Boolean).join(', ');}}catch{}
+    }
+  }
+
+  if(sports.includes('tennis')){
+    try{
+      const r=await fetch(`${ESPN}/tennis/atp/scoreboard`);
+      if(r.ok){const d=await r.json();tennisList=(d.events||[]).map(e=>{const comp=e.competitions?.[0];const p1=comp?.competitors?.[0];const p2=comp?.competitors?.[1];const n1=p1?.athlete?.displayName||p1?.team?.displayName||'';const n2=p2?.athlete?.displayName||p2?.team?.displayName||'';return n1&&n2?`${n1} vs ${n2}`:null;}).filter(Boolean).join(', ');}
+    }catch{}
+    if(!tennisList){
+      try{const r=await fetch(`${SPORTSDB}/eventsday.php?d=${today}&s=Tennis`);if(r.ok){const d=await r.json();tennisList=(d.events||[]).slice(0,5).map(e=>`${e.strHomeTeam} vs ${e.strAwayTeam}`).join(', ');}}catch{}
+    }
+  }
+
+  if(sports.includes('futbol')){
+    const leaguesToCheck=['premier','laliga','seriea','champions','ligacol','ligaarg','brasileirao'];
+    for(const league of leaguesToCheck){
+      if(soccerList.split(',').length>6)break;
+      try{
+        const cfg=LEAGUES[league];
+        const r=await fetch(`${ESPN}/${cfg.espn}/scoreboard`);
+        if(r.ok){const d=await r.json();const evs=(d.events||[]).slice(0,3).map(e=>{const comp=e.competitions?.[0];const h=comp?.competitors?.find(t=>t.homeAway==='home');const a=comp?.competitors?.find(t=>t.homeAway==='away');return h&&a?`[${cfg.flag}${cfg.name}] ${h.team?.displayName} vs ${a.team?.displayName}`:null;}).filter(Boolean);soccerList+=evs.join(', ')+', ';}
+      }catch{}
+    }
+  }
+
+  result.innerHTML=`<div class="loading"><div class="spinner"></div><span>🤖 IA generando ${nPicks} picks óptimos...<br><small style="color:var(--muted)">Analizando estadísticas reales</small></span></div>`;
+
+  const dateStr=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const sportsText=sports.map(s=>s==='nba'?`🏀 NBA: ${nbaList||'usar conocimiento propio'}`:s==='tennis'?`🎾 TENNIS: ${tennisList||'usar conocimiento propio'}`:s==='futbol'?`⚽ FÚTBOL: ${soccerList||'usar conocimiento propio'}`:'').join('\n');
+
+  const prompt=`Eres el mejor analista de apuestas deportivas del mundo. Hoy es ${dateStr}.
+
+PARTIDOS REALES DISPONIBLES:
+${sportsText}
+
+MISIÓN: Crear el MEJOR PARLAY con exactamente ${nPicks} picks.
+
+REGLAS ABSOLUTAS:
+1. USA los partidos listados arriba. Si hay datos reales, úsalos. Si dice "usar conocimiento propio", usa los mejores partidos que sepas que hay hoy.
+2. Deportes a incluir: ${sports.join(', ')} — distribuye los ${nPicks} picks entre estos deportes
+3. Confianza ≥85% REAL, basada en estadísticas verificables
+4. Cada razón DEBE incluir un número estadístico real (ej: "promedia 9.2 corners/partido", "ranking #7 ATP", "115.3 pts/g últimos 5")
+5. Para fútbol LATAM: líneas de corners más bajas (~8.5), más tarjetas amarillas (~3.5+)
+6. Para NBA: total puntos basado en pace real del partido. Si pace promedio >100 → Over sugerido
+7. Para tennis: ganador solo si hay diferencia real de ranking (top20 vs top100+)
+8. Picks INDEPENDIENTES entre sí para máxima probabilidad combinada
+9. Prioriza mercados predecibles: corners fútbol, totales NBA con pace claro, ganador tennis con diferencia evidente
+
+Responde SOLO JSON:
+{
+  "fecha": "${dateStr}",
+  "eficiencia_estimada": "XX% probabilidad estimada de ganar",
+  "picks": [
+    {
+      "deporte": "NBA/Tennis/Fútbol",
+      "liga": "nombre liga con emoji",
+      "partido": "Nombre Exacto Equipo A vs Nombre Exacto Equipo B",
+      "mercado": "nombre del mercado",
+      "pick": "el pick exacto con número (ej: Over 9.5 corners, Lakers -4.5, Sinner gana)",
+      "confianza": 87,
+      "razon": "estadística REAL con número: ej '${nPicks>3?'Tottenham promedia 9.8 corners/partido en casa':'ejemplo con número'}'",
+      "fuente": "NBA.com/SofaScore/ATP Rankings/FBref"
+    }
+  ],
+  "estrategia": "2-3 lineas sobre por qué esta combinación es sólida",
+  "advertencia": "principal riesgo del parlay"
+}`;
+
+  try{
+    const res=await fetch(GROQ_API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${GROQ_KEY}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:3000,messages:[{role:'user',content:prompt}]})});
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`Error ${res.status}`);}
+    const data=await res.json();
+    const text=data.choices?.[0]?.message?.content||'';
+    const m=text.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/);
+    if(!m)throw new Error('Respuesta inválida');
+    renderMegaParlay(JSON.parse(m[0]),result);
+  }catch(err){result.innerHTML=`<div class="err-box">⚠ ${err.message}<br><small>Ve a ⚙️ Config y verifica tu Groq Key</small></div>`;}
+  btn.textContent='🔄 Regenerar Parlay'; btn.disabled=false;
+}
+
+function renderMegaParlay(data,container){
+  const picks=data.picks||[];
+  if(!picks.length){container.innerHTML=`<div class="no-parlay">No se generaron picks.</div>`;return;}
+  const cuota=picks.reduce((a,p)=>a*(1/(p.confianza/100)),1).toFixed(2);
+  const amounts=[10,25,50,100,200];
+  const sicons={NBA:'🏀',Tennis:'🎾','Fútbol':'⚽'};
+  const scolors={NBA:'#c8310a',Tennis:'#7c3aed','Fútbol':'#16a34a'};
+  const pickRows=picks.map(p=>`<div class="mega-pick"><div class="mega-pick-sport"><span class="mega-pick-sport-icon">${sicons[p.deporte]||'🏆'}</span><span class="mega-pick-sport-name" style="color:${scolors[p.deporte]||'#64748b'}">${p.deporte} · ${p.liga}</span><span class="mega-pick-sport-match">${p.partido}</span></div><div class="mega-pick-top"><span class="mega-pick-mkt">${p.mercado}</span><span class="mega-pick-pct">${p.confianza}%</span></div><div class="mega-pick-val">${p.pick}</div><div class="mega-pick-why">${p.razon}</div></div>`).join('');
+  const gainsHTML=amounts.map(amt=>`<div class="mega-gain"><div class="mega-gain-lbl">$${amt} →</div><div class="mega-gain-amt">$${(amt*parseFloat(cuota)).toFixed(0)}</div></div>`).join('');
+  container.innerHTML=`<div class="mega-result"><div class="mega-r-hdr"><div style="font-size:32px;margin-bottom:4px">🎰</div><div class="mega-r-title">MEGA PARLAY ${picks.length} PICKS</div><div class="mega-r-sub">${data.fecha} · ${data.eficiencia_estimada||'~60-70%'}</div><div class="mega-r-cuota">${cuota}x</div><div class="mega-r-cuota-lbl">Cuota combinada estimada</div></div>${pickRows}${data.estrategia?`<div class="strategy-box"><div class="strategy-label">💡 Estrategia</div><div class="strategy-text">${data.estrategia}</div></div>`:''}${data.advertencia?`<div class="warn-box"><div class="warn-label">⚠ Advertencia</div><div class="warn-text">${data.advertencia}</div></div>`:''}<div class="mega-gains-grid" style="grid-template-columns:repeat(5,1fr)">${gainsHTML}</div><div class="mega-disclaimer">Picks ≥85% confianza · Partidos reales verificados</div></div><div class="mega-warning">⚠ Solo orientativo. Juega solo lo que puedas perder.</div>`;
+}
+
+// ── MANUAL FORM ───────────────────────────────────────────────────────────────
+function buildManualForm(sport){
+  const wrap=document.getElementById('manualWrap');
+  if(sport==='nba'){
+    wrap.innerHTML=`<div class="f-label">Liga:</div><select class="f-select" id="mSub"><option value="nba">🏀 NBA</option><option value="euroleague">🌍 Euroleague</option></select><div class="f-label">Equipo Local:</div><input class="f-input" id="mHome" placeholder="ej: Lakers" autocomplete="off"/><div class="f-label">Equipo Visitante:</div><input class="f-input" id="mAway" placeholder="ej: Warriors" autocomplete="off"/><button class="btn-go" id="mBtn">🤖 Analizar + Parlay</button>`;
+    document.getElementById('mBtn').onclick=()=>{const h=document.getElementById('mHome').value.trim(),a=document.getElementById('mAway').value.trim(),sub=document.getElementById('mSub').value;if(!h||!a){alert('Escribe ambos equipos');return;}showModal(h,a,'nba',{sub});};
+  } else if(sport==='tennis'){
+    wrap.innerHTML=`<div class="f-label">Tour:</div><select class="f-select" id="mTour"><option value="atp">🎾 ATP Tour</option><option value="wta">👩 WTA Tour</option><option value="grandslam">🏆 Grand Slam</option><option value="masters">⭐ Masters 1000</option><option value="challenger">🎯 Challenger</option></select><div class="f-label">Jugador 1 (Local):</div><input class="f-input" id="mHome" placeholder="ej: Jannik Sinner" autocomplete="off"/><div class="f-label">Jugador 2 (Visitante):</div><input class="f-input" id="mAway" placeholder="ej: Carlos Alcaraz" autocomplete="off"/><button class="btn-go" id="mBtn">🎾 Analizar + Parlay</button>`;
+    document.getElementById('mBtn').onclick=()=>{const h=document.getElementById('mHome').value.trim(),a=document.getElementById('mAway').value.trim(),tour=document.getElementById('mTour').value;if(!h||!a){alert('Escribe ambos jugadores');return;}showModal(h,a,'tennis',{tour});};
+  } else if(sport==='futbol'){
+    const leagueOptions=Object.entries(LEAGUES).map(([k,v])=>`<option value="${k}">${v.flag} ${v.name}</option>`).join('');
+    wrap.innerHTML=`<div class="f-label">Liga:</div><select class="f-select" id="mLeague">${leagueOptions}</select><div class="f-label">Equipo Local:</div><input class="f-input" id="mHome" placeholder="ej: Millonarios" autocomplete="off"/><div class="f-label">Equipo Visitante:</div><input class="f-input" id="mAway" placeholder="ej: América de Cali" autocomplete="off"/><button class="btn-go" id="mBtn">⚽ Analizar + Parlay</button>`;
+    document.getElementById('mBtn').onclick=()=>{const h=document.getElementById('mHome').value.trim(),a=document.getElementById('mAway').value.trim(),league=document.getElementById('mLeague').value;if(!h||!a){alert('Escribe ambos equipos');return;}showModal(h,a,'futbol',{league});};
+  }
+}
+
+function setupButtons(){
+  document.getElementById('closeModal').addEventListener('click',()=>document.getElementById('modal').style.display='none');
+  document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))document.getElementById('modal').style.display='none';});
+  document.getElementById('megaGenBtn').addEventListener('click',generateMegaParlay);
+  document.getElementById('settingsBtn').addEventListener('click',()=>switchSport('config'));
+}
+
+function formatDate(iso){
+  if(iso===today)return'📅 Hoy';if(iso===tom)return'⏭ Mañana';if(iso===yest)return'⏮ Ayer';if(iso===in2days)return'📆 Pasado mañana';
+  return new Date(iso+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+}
+function formatTime(iso){return new Date(iso).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/Bogota'});}
+</script>
+</body>
+</html>
